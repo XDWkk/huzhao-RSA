@@ -1,6 +1,6 @@
 # passportcerts
 
-## 20 certificates affected by Fermat Factorization vulnerability
+## 20 certificates affected by Fermat Factorization vulnerability (China)
 
 ```
 subject=C=CN, O=Chinese Government, OU=Ministry of Public Security, OU=Passport, CN=CDS DZHZB0140029-14-20160504081945
@@ -144,7 +144,7 @@ notAfter=2034-04-16 00:52:15Z
 sha256 Fingerprint=CC:C4:4E:88:FB:C0:EF:57:CC:C3:13:36:F6:EE:56:F2:EE:2F:E7:79:1D:B3:55:8F:25:6D:C5:93:08:13:5D:21
 ```
 
-## 38 certificates affected by shared primes / BatchGCD vulnerability
+## 38 certificates affected by shared primes / BatchGCD vulnerability (China)
 
 ```subject=C=CN, O=Chinese Government, OU=National Immigration Administration of PRC, OU=Passport, CN=CDS DZHZB0140020-14-20190904031851
 issuer=C=CN, O=Chinese Government, OU=Ministry of Foreign Affairs, OU=China Passport CA, CN=China Passport Country Signing Certificate
@@ -411,4 +411,15 @@ serial=28AA8621733BB6A1
 notBefore=2020-07-31 02:19:40Z
 notAfter=2031-03-26 02:19:40Z
 sha256 Fingerprint=91:07:DA:C0:50:B7:A2:A2:C8:B0:E2:DA:2B:6B:B8:D1:4B:65:AF:45:92:0C:14:BD:F7:31:7C:DF:7F:E2:2A:FD
+```
+
+## 1 certificate affected by ROCA (North Korea)
+
+```
+subject=CN=CSCA, C=KP
+issuer=CN=CSCA, C=KP
+serial=60556228
+notBefore=2021-03-19 00:00:00Z
+notAfter=2036-06-19 00:00:00Z
+sha256 Fingerprint=8A:27:95:93:E0:B0:37:CC:EC:89:C7:35:53:36:ED:2A:EC:10:93:E3:40:72:74:35:81:E8:9E:5C:21:FF:19:17
 ```
