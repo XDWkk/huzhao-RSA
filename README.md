@@ -1,5 +1,9 @@
 # passportcerts
 
+Background: [Insecure RSA Keys in China's Passport-issuing certificates (Dec 28, 2026)](https://blog.hboeck.de/archives/911-Insecure-RSA-Keys-in-Chinas-Passport-issuing-certificates.html)
+
+Found with [badkeys](https://badkeys.info/) and [fastgcd](https://factorable.net/resources.html).
+
 ## 20 certificates affected by Fermat Factorization vulnerability (China)
 
 ```
