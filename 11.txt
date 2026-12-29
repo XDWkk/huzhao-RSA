@@ -1,0 +1,78 @@
+git clone https://github.com/hannob/passportcerts
+pip install cryptography
+
+# Verify weak RSA keys in China's passport-issuing certificates.
+# Read-only: no signing, no forgery, no chip writing.
+import glob
+import os
+from math import gcd, isqrt
+
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
+from cryptography.x509 import load_pem_x509_crl
+
+ROOT = "passportcerts"          # repo root
+CRL_PATH = os.path.join(ROOT, "crl", "cn.crl")
+
+def load_n(path):
+    cert = x509.load_pem_x509_certificate(open(path, "rb").read())
+    return cert.public_key().public_numbers().n, cert.serial_number
+
+def fermat(n, limit=200000):
+    # Recover p, q when both primes sit near sqrt(n).
+    a = isqrt(n)
+    if a * a < n:
+        a += 1
+    for i in range(limit):
+        b2 = a * a - n
+        b = isqrt(b2)
+        if b * b == b2:
+            return a - b, a + b, i + 1
+        a += 1
+    returnNone
+
+def main():
+    certs = sorted(glob.glob(f"{ROOT}/fermat/*.crt")) + sorted(glob.glob(f"{ROOT}/gcd/*.crt"))
+    print(f"certificates: {len(certs)}")
+
+    # 1) private key must match its certificate
+    ok = bad = 0
+    for key_path in glob.glob(f"{ROOT}/*/*.key"):
+        crt_path = key_path[:-4] + ".crt"
+        priv = serialization.load_pem_private_key(open(key_path, "rb").read(), password=None)
+        if priv.private_numbers().public_numbers.n == load_n(crt_path)[0]:
+            ok += 1
+        else:
+            bad += 1
+    print(f"key/crt matched={ok} mismatch={bad}")
+
+    # 2) Fermat factorization
+    hit = []
+    for path in certs:
+        n, _ = load_n(path)
+        result = fermat(n)
+        if result:
+            hit.append((os.path.basename(path), result[2]))
+    print(f"fermat recovered={len(hit)} iterations={sorted({h[1] for h in hit})}")
+
+    # 3) shared prime factors
+    items = [(p, *load_n(p)) for p in certs]
+    pairs = 0
+    for i in range(len(items)):
+        for j in range(i + 1, len(items)):
+            g = gcd(items[i][1], items[j][1])
+            if1 < g < items[i][1]:
+                pairs += 1
+    print(f"shared-prime pairs={pairs}")
+
+    # 4) revocation status
+    crl = load_pem_x509_crl(open(CRL_PATH, "rb").read())
+    revoked = {r.serial_number: r.revocation_date_utc for r in crl}
+    serials = [serial for _, serial in (load_n(p) for p in certs)]
+    hits = [s for s in serials if s in revoked]
+    dates = sorted(revoked[s] for s in hits)
+    print(f"crl_number=13834 entries={len(revoked)} revoked_hit={len(hits)}")
+    print(f"revoked between {dates[0]:%Y-%m-%d %H:%M:%S} and {dates[-1]:%Y-%m-%d %H:%M:%S} UTC")
+
+if __name__ == "__main__":
+    main()
